@@ -1,0 +1,134 @@
+{
+  "schema": "tokenboard.snapshot/v1",
+  "t": 1769481000,
+  "tz": 480,
+  "cards": [
+    {
+      "id": "0",
+      "ok": true,
+      "icon": "gemini",
+      "title": "ORBIT",
+      "sub": "Model pool",
+      "windows": [
+        {
+          "label": "5H",
+          "role": "short",
+          "pct_x10": 275,
+          "reset": 1769490000,
+          "span_s": 18000,
+          "sampled_at": 1769481000
+        },
+        {
+          "label": "7D",
+          "role": "long",
+          "pct_x10": 625,
+          "reset": 1769740200,
+          "span_s": 604800,
+          "sampled_at": 1769481000
+        },
+        {
+          "label": "POOL5H",
+          "role": "extra",
+          "pct_x10": 375,
+          "reset": 1769490000,
+          "span_s": 18000,
+          "sampled_at": 1769481000
+        },
+        {
+          "label": "POOL7D",
+          "role": "extra",
+          "pct_x10": 150,
+          "reset": 1769740200,
+          "span_s": 604800,
+          "sampled_at": 1769481000
+        }
+      ],
+      "sampled_at": 1769481000
+    },
+    {
+      "id": "1",
+      "ok": true,
+      "icon": "claude",
+      "title": "LUMEN",
+      "sub": "Team workspace",
+      "windows": [
+        {
+          "label": "5H",
+          "role": "short",
+          "pct_x10": 875,
+          "reset": 1769490000,
+          "span_s": 18000,
+          "sampled_at": 1769481000
+        },
+        {
+          "label": "7D",
+          "role": "long",
+          "pct_x10": 325,
+          "reset": 1769740200,
+          "span_s": 604800,
+          "sampled_at": 1769481000
+        },
+        {
+          "label": "EXTRA",
+          "role": "extra",
+          "pct_x10": 950,
+          "reset": 1769740200,
+          "span_s": 604800,
+          "sampled_at": 1769481000
+        }
+      ],
+      "sampled_at": 1769481000,
+      "route": {
+        "label": "ROUTE",
+        "cents": 450
+      }
+    },
+    {
+      "id": "2",
+      "ok": true,
+      "icon": "openai",
+      "title": "NOVA",
+      "sub": "Weekly plan",
+      "windows": [
+        {
+          "label": "7D",
+          "role": "long",
+          "pct_x10": 775,
+          "reset": 1769740200,
+          "span_s": 604800,
+          "sampled_at": 1769481000
+        }
+      ],
+      "sampled_at": 1769481000
+    },
+    {
+      "id": "3",
+      "ok": true,
+      "icon": "volcengine",
+      "title": "CORE PLAN",
+      "sub": "Monthly / USD",
+      "windows": [
+        {
+          "label": "MO",
+          "role": "long",
+          "pct_x10": 185,
+          "reset": 1769875200,
+          "sampled_at": 1769481000,
+          "span_s": 2678400
+        }
+      ],
+      "sampled_at": 1769481000,
+      "money": {
+        "used": 1850,
+        "total": 10000,
+        "left": 8150,
+        "top_used": 0,
+        "top_total": 1500,
+        "top_left": 1500,
+        "days": 5,
+        "daily": 1630,
+        "mtok_x10": 1200
+      }
+    }
+  ]
+}

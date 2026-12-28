@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(MINIMAL_BUILD ON)
+set(PROJECT_VER "token_board_v3")
+project(token_board)

@@ -1,0 +1,72 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify both images
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
+            espressif/idf:v6.1.1 bash -ec 'git config --global --add safe.directory /work; ./scripts/build.sh'
+          mkdir release
+          cp build/tokenboard-{full,app}.bin build/SHA256SUMS LICENSE THIRD_PARTY.md release/
+          cd release
+          sha256sum -c SHA256SUMS
+          cmp -i 65536:0 tokenboard-full.bin tokenboard-app.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: release
+      - name: Check files and remote tag before publishing
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          test -s LICENSE && test -s THIRD_PARTY.md || exit 1
+          sha256sum -c SHA256SUMS
+          sha256sum tokenboard-full.bin tokenboard-app.bin | cmp - SHA256SUMS
+          cmp -i 65536:0 tokenboard-full.bin tokenboard-app.bin
+          tag=$(jq -rn --arg name "$GITHUB_REF_NAME" '$name | @uri')
+          endpoint="repos/$GITHUB_REPOSITORY/git/ref/tags/$tag"
+          while true; do
+            object=$(gh api "$endpoint" --jq '.object | [.type, .sha] | @tsv')
+            read -r kind sha <<< "$object"
+            [[ $sha =~ ^[0-9a-f]{40}$ ]] || exit 1
+            case "$kind" in
+              commit) break ;;
+              tag) endpoint="repos/$GITHUB_REPOSITORY/git/tags/$sha" ;;
+              *) exit 1 ;;
+            esac
+          done
+          test "$sha" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            tokenboard-full.bin tokenboard-app.bin SHA256SUMS LICENSE THIRD_PARTY.md

@@ -1,0 +1,265 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "enum": [
+        "tokenboard.snapshot/v1"
+      ]
+    },
+    "t": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "tz": {
+      "type": "integer",
+      "minimum": -1439,
+      "maximum": 1439
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[ -~]*$",
+            "not": {
+              "pattern": "[^ -~]"
+            }
+          },
+          "sampled_at": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10,
+            "pattern": "^[ -~]*$",
+            "not": {
+              "pattern": "[^ -~]"
+            }
+          },
+          "sub": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 20,
+            "pattern": "^[ -~]*$",
+            "not": {
+              "pattern": "[^ -~]"
+            }
+          },
+          "icon": {
+            "enum": [
+              "gemini",
+              "claude",
+              "openai",
+              "volcengine",
+              "generic"
+            ]
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 6,
+                  "pattern": "^[ -~]*$",
+                  "not": {
+                    "pattern": "[^ -~]"
+                  }
+                },
+                "role": {
+                  "enum": [
+                    "short",
+                    "long",
+                    "extra"
+                  ]
+                },
+                "pct_x10": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "reset": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                "span_s": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                "sampled_at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "role",
+                "pct_x10",
+                "reset",
+                "span_s",
+                "sampled_at"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 4
+          },
+          "money": {
+            "type": "object",
+            "properties": {
+              "used": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "left": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "top_used": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "top_total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "top_left": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              "daily": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "mtok_x10": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "used",
+              "total",
+              "left",
+              "top_used",
+              "top_total",
+              "top_left",
+              "days",
+              "daily",
+              "mtok_x10"
+            ]
+          },
+          "route": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10,
+                "pattern": "^[ -~]*$",
+                "not": {
+                  "pattern": "[^ -~]"
+                }
+              },
+              "cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "cents"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sampled_at",
+          "ok",
+          "title",
+          "sub",
+          "icon",
+          "windows"
+        ],
+        "if": {
+          "properties": {
+            "ok": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "properties": {
+                "windows": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "required": [
+                "money"
+              ]
+            },
+            {
+              "required": [
+                "route"
+              ]
+            }
+          ]
+        }
+      },
+      "minItems": 1,
+      "maxItems": 4
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "t",
+    "tz",
+    "cards"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Use JSON integer literals for numeric fields. Sync rejects decimal and exponent notation even when the value is integral."
+}

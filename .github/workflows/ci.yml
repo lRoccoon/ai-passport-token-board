@@ -1,0 +1,79 @@
+name: CI
+on: [push, pull_request, workflow_call]
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check author and committer addresses for this event
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          range=HEAD
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            range="${PR_BASE:?}..${PR_HEAD:?}"
+          elif [[ $BEFORE =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$GITHUB_SHA"
+          fi
+          git log --format='%ae%n%ce' "$range" -- > "$RUNNER_TEMP/addresses"
+          python3 - "$RUNNER_TEMP/addresses" <<'PY'
+          import re, sys
+          from pathlib import Path
+          addresses = Path(sys.argv[1]).read_text().splitlines()
+          allowed = re.compile(r"(?:\d+\+)?[\w.-]+(?:\[bot\])?@users\.noreply\.github\.com|noreply@github\.com", re.I)
+          if not all(allowed.fullmatch(s) for s in addresses):
+              sys.exit("Use GitHub noreply addresses for authors and committers")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install pyserial==3.5 jsonschema
+      - name: C11, layout, Python and PTY
+        run: ./scripts/test.sh
+      - name: ASan and UBSan
+        run: SANITIZE=1 ./scripts/test.sh
+      - name: Check rendered previews
+        run: |
+          git diff --exit-code -- docs/previews
+          test -z "$(git status --porcelain -- docs/previews)"
+          python3 - <<'PY'
+          import struct, zlib
+          from pathlib import Path
+          folder = Path("docs/previews")
+          expected = {"dark-used-both", "light-left-both", "dark-used-settings",
+                      "light-used-usb-off", "dark-used-page1", "light-used-page4",
+                      "light-used-sleep"}
+          assert set(folder.iterdir()) == {folder / (s + ".png") for s in expected}
+          for path in folder.iterdir():
+              data = path.read_bytes()
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", path
+              pos = 8
+              for kind in (b"IHDR", b"IDAT", b"IEND"):
+                  size, tag = struct.unpack_from(">I4s", data, pos)
+                  assert tag == kind and (kind != b"IEND" or size == 0), path
+                  end = pos + 8 + size
+                  assert zlib.crc32(data[pos+4:end]) == struct.unpack_from(">I", data, end)[0], path
+                  pos = end + 4
+              assert pos == len(data), path
+          PY
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build ESP32-C3 and run verify_build.py
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
+            espressif/idf:v6.1.1 bash -ec 'git config --global --add safe.directory /work; ./scripts/build.sh'
